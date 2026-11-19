@@ -2,7 +2,7 @@
 
 What every page of a Nitrogen storefront needs for search engines, and how the starter does it. The requirements are Google Search Central's: each rule names its page under `developers.google.com/search/docs/`.
 
-The starter's helpers for a route's `meta` are in `app/lib/meta.ts`: `seoMeta`, `pageMeta`, `privateMeta`, `errorMeta`, `listingUrl`, `crumbsJsonLd`, `storeOrigin` and `storeName`. `breadcrumbJsonLd` is in `app/components/Breadcrumbs.tsx`; it calls Nitrogen's `generateBreadcrumbJsonLd`. The other `generate…JsonLd` helpers are Nitrogen's (`EXPORTS.md`).
+The starter's helpers for a route's `meta` are in `app/lib/meta.ts`: `seoMeta`, `pageMeta`, `privateMeta`, `errorMeta`, `listingUrl`, `listingSeo`, `crumbsJsonLd`, `storeOrigin` and `storeName`. `breadcrumbJsonLd` is in `app/components/Breadcrumbs.tsx`; it calls Nitrogen's `generateBreadcrumbJsonLd`. The other `generate…JsonLd` helpers are Nitrogen's (`EXPORTS.md`).
 
 ## What the storefront already does: keep it
 
@@ -12,7 +12,7 @@ The starter's helpers for a route's `meta` are in `app/lib/meta.ts`: `seoMeta`, 
 - **One address per page.** The platform's addresses (`app/lib/urls.ts`): `/product/{handle}`, `/category/{handle}`, `/page/{handle}`, … Never invent a new address for a page that has one. An address with a trailing slash answers with a 301 to the one without, as the platform's storefront does (Nitrogen's request handler).
 - **One page per product.** A variant URL (`?Color=Red`) preselects the variant, and its canonical is the product's URL without options (structured-data/product-variants).
 - **Real 404s.** A loader that finds nothing throws `new Response(null, {status: 404})`, and unknown addresses get a 404 from the catch-all route. `server.ts` passes every 404 through `storefrontRedirect`, which answers with the merchant's 301 redirect when there is one.
-- **Crawlable pagination, uncrawlable filters.** `<Pagination>`'s links are real `<a href>` links. Filters and sorting change the page through forms and scripts, not links, so they create no endless crawlable URLs. The chosen filters' chips are links, each to the page with one filter fewer: a finite set, shown only on a filtered page, whose canonical is the listing's. Their URLs still exist (a filter form puts its choices in the query) and can be shared, which is why their canonical matters.
+- **Crawlable pagination, uncrawlable filters.** `<Pagination>`'s links are real `<a href>` links. Filters and sorting change the page through forms and scripts, not links, so they create no endless crawlable URLs. The chosen filters' chips are links, each to the page with one filter fewer: a finite set, shown only on a filtered page, whose canonical and `noindex` follow the store's setting (below). Their URLs still exist (a filter form puts its choices in the query) and can be shared, which is why their canonical matters.
 - **The sitemap is the platform's.** On the store's domain CloudCart serves `/sitemap.xml` itself, listing the platform's addresses. The storefront has no sitemap route, and never adds one.
 - **`robots.txt`** (a route of the starter) disallows only the platform's checkout, and names the sitemap only on the store's domain. **`llms.txt`** answers with the merchant's text, or 404 when there is none.
 - **`<html lang>`** is the store's language. Each store has one language, so there are no `hreflang` alternates.
@@ -34,7 +34,8 @@ The starter's helpers for a route's `meta` are in `app/lib/meta.ts`: `seoMeta`, 
 ## Listings: categories, collections, brands, tags, blogs
 
 - **Each page of results is its own canonical:** `url: listingUrl(matches, path, location.search)` keeps the page parameters (`cursor`, `direction`). Never point every page at the first (specialty/ecommerce/pagination-and-incremental-page-loading).
-- **Filtered and sorted views point at the listing:** `listingUrl` gives them the listing's first page. Google calls a canonical a weaker signal here than a `robots.txt` rule, which matters only when filter URLs are crawlable links; keep filters as forms and scripts, as the starter does (crawling-indexing/crawling-managing-faceted-navigation).
+- **Filtered and sorted views follow the store's setting.** The merchant decides in the admin (SEO, "Deindex filtered and sorted pages") how many filters and sorts a listing may carry and stay indexed, and the platform's own storefront follows it. A product listing (category, smart collection, brand, tag) asks `indexing: listingIndexing(filters: $filters, sortKey: $sortKey) { indexable }` in its own query, with the variables its `products` gets, and spreads `listingSeo(matches, path, location.search, data.indexing)` into `seoMeta`: a view the store does not let search engines index gets `noindex` and the listing's first page as its canonical; one it does is its own canonical (its filters and sort, `listingParams`, with its page of results). Never count the filters in the storefront: the field counts them as the platform does. Keep filters as forms and scripts, as the starter does: Google calls a canonical a weaker signal than a `robots.txt` rule, which matters only when filter URLs are crawlable links (crawling-indexing/crawling-managing-faceted-navigation). Search results and "All products" stay `privateMeta`, whatever the setting.
+- **A canonical on every listing page, and only `noindex` to keep a view out.** Each page of results and each indexable view is its own canonical (crawling-indexing/consolidate-duplicate-urls: a self-referential canonical); a view kept out gets `noindex` (specialty/ecommerce/pagination-and-incremental-page-loading: filtered and sorted variants) and the listing's first page as its canonical, as the platform's own storefront does. Write the canonical whatever the admin's canonical switch says. No `index, follow`: without `noindex` and `nofollow` a page is indexed and its links followed (crawling-indexing/robots-meta-tag). No `rel="next"`/`"prev"`: Google no longer uses them.
 - **A description** from the listing's `seo` or its own description, else the translated sentence; its image for Open Graph.
 
 ## Structured data (JSON-LD)
@@ -61,7 +62,7 @@ Deferred data (the reviews list, say) is not available to `meta`. Mark up only w
 
 - [ ] Title, description, canonical on the store's domain, image: in the HTML the server sends.
 - [ ] `privateMeta` on a private or form page, set by that route.
-- [ ] A listing's second page keeps its own canonical; a filtered view's points at the listing.
+- [ ] A listing's second page keeps its own canonical; a product listing asks `listingIndexing` and its `meta` spreads `listingSeo`.
 - [ ] Its JSON-LD from the table above, with every field the page shows.
 - [ ] One `h1`, and alt text on content images.
 - [ ] A missing record answers 404.

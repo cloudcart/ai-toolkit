@@ -116,7 +116,7 @@ Build it the way Nitrogen builds its own, so it can move into Nitrogen as it is:
 **SEO**, for every indexable page:
 
 - Rendered on the server; `meta` with the starter's `seoMeta` (title, description, the canonical on the store's domain, image), `privateMeta` on a private or form page.
-- A listing's pages each their own canonical (`listingUrl`); structured data (Product, Organization, Article, BreadcrumbList) with Nitrogen's helpers; a description on every page; alt text on content images; a 404 for a missing record.
+- A listing's pages each their own canonical (`listingUrl`), its filtered and sorted views indexed as the store's setting says (`listingIndexing`, `listingSeo`); structured data (Product, Organization, Article, BreadcrumbList) with Nitrogen's helpers; a description on every page; alt text on content images; a 404 for a missing record.
 
 **Security:**
 
@@ -140,7 +140,7 @@ Before a release, and for every page a change touches, however small — open `r
 - **The queries:** each page's calls against its budget, no N+1, none of the REST habits in `references/graphql.md`, no field the page does not render, and where a call or a field can go. Report the numbers before and after.
 - **Times:** each changed page's data on a click, cached and not, and the time to the waiting page and to the page's content, with no layout shift after the click — before and after (`references/speed.md`).
 - **Every element in every state:** the list you made before writing code, each element checked on a phone and a desktop.
-- **SEO:** every indexable page passes `references/seo.md`'s checklist.
+- **SEO:** every indexable page passes `references/seo.md`'s checklist, and every listing template follows the merchant's "Deindex filtered and sorted pages" setting (`listingIndexing`, `references/quality.md`).
 - **Speed:** a Lighthouse performance score of **at least 90 on a phone** (its default mobile profile) for the home, a category and a product page — Lighthouse on the production build, or PageSpeed Insights on the live site. A test visit to a store that reports server-side reaches the merchant's ad accounts: ask the user first (`references/verification.md`). Report the scores and what holds them back.
 - **`npm run check` passes** (codegen, typecheck, lint, build, and the tests once there are any), and the whole checklist in `references/quality.md` is gone through.
 - **Report what you measured,** with the numbers. "It should be fine" is not a measurement.
