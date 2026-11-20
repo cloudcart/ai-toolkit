@@ -41,20 +41,23 @@ The provider publishes `page_viewed` once per page by itself. A page adds the on
 | Page | View |
 |---|---|
 | Home | `<Analytics.HomeView />` |
-| Category or selection | `<Analytics.CollectionView data={{collection: {id, handle, title}, products}} />` |
-| Product | `<Analytics.ProductView data={{products: [{id, title, price, vendor, variantId, variantTitle, sku, barcode, quantity: 1}]}} />` |
-| Search | `<Analytics.SearchView data={{searchTerm, searchResults, products}} />` |
+| Category or selection | `<Analytics.CollectionView data={{collection: {id, handle, title, ancestors}, products, filters}} />` |
+| Product | `<Analytics.ProductView data={{products: [{id, title, price, vendor, variantId, variantTitle, sku, barcode, quantity: 1, signal}]}} />` |
+| Search | `<Analytics.SearchView data={{searchTerm, searchResults, products, filters}} />` |
 | Cart | `<Analytics.CartView />` |
-| Brand (vendor) | `<Analytics.VendorView data={{vendor: {id, handle, title}, products}} />` |
-| Tag | `<Analytics.TagView data={{tag: {id, handle, title}, products}} />` |
+| Brand (vendor) | `<Analytics.VendorView data={{vendor: {id, handle, title}, products, filters}} />` |
+| Tag | `<Analytics.TagView data={{tag: {id, handle, title}, products, filters}} />` |
 | Content page | `<Analytics.ContentPageView data={{page: {id, handle}}} />` |
 
 `products` on a listing are the products it shows; the starter builds them with `listedProducts()` in `app/lib/analytics.ts`. A new page of one of these kinds renders its view; a page of another kind renders none — a list of products that is not a collection, brand, tag or search ("new arrivals", say) included. Its page view is reported as `OTHER`.
+
+The views also feed the visitor's signals for personal recommendations: `signal` is `signalProductOf(product, selectedVariant.selectedOptions, selectedVariant)` (the product query asks `vendor`, `vendorDetails { id }` and `collections(first: 1) { nodes { id breadcrumb { id } } }` — the main category with its parents), `ancestors` is `categoryAncestorsOf([collection])[collection.id]`, and `filters` are the listing's chosen `ProductFilter`s, read from its address (the starter's `useChosenFilters()`). A product card's root carries `data-nitrogen-product={product.id}`, so a card shown and not opened counts as passed over.
 
 ## What Nitrogen reports by itself
 
 - **The cart:** `cart_updated`, `product_added_to_cart` and `product_removed_from_cart`, from the difference between two states of the provider's `cart`. Change the cart through `<CartForm>` or `<AddToCartButton>`, and the events follow.
 - **The wishlist:** `product_added_to_wishlist` and `product_removed_from_wishlist`, from the provider's `wishlist` (the product ids).
+- **The visitor's signals:** the provider notes them in the visitor's browser from the events above — product pages and the time spent on them, listings and their filters, searches, cart and wishlist adds, cart removals, cards passed over. Do not call `recordSignal`, `recordListingView` or `useCartSignals` from a page as well: each would count twice. `?nitrogen-affinity=1` in the address shows what they note, for the tab; `=0` hides it.
 - **Speed:** one page load in ten sends its LCP, INP and CLS, as the visitor's browser measured them, to CloudCart Analytics when the page is hidden. Do not add a speed script of your own.
 - **The sign-in:** `customerAccount` links the visitor to the customer when they sign in; its report reaches the browser through the root (`takeCloudCartAnalytics()`, above). After the customer adds or edits an address, the action awaits `customerAccount.identifyVisitor()`.
 
