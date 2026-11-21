@@ -2,6 +2,17 @@
 
 Stage 1: what the storefront looks like and holds, decided before the code. Start from the store's niche (`references/store-kinds.md`), design for a phone first, follow a store's UX practice, and keep the colours to one accent and one or two complementary ones.
 
+## Personal blocks (Affinity)
+
+A store that shows each visitor what they lean to sells better than one that shows everyone the same rows. Nitrogen's Affinity does it from the visitor's own browser, on pages still cached for everyone; plan it in the design, not after:
+
+- **Where each personal block sits:** "Recommended for you" under the hero, the visitor's "New", the cart's suggestions, and "For you" on the empty cart, an empty search and the 404.
+- **What a new visitor sees instead:** the merchant's "Featured" shows only when "For you" shows nothing, never both.
+- **Lists in the visitor's order:** categories, brands and filter values, with their own values marked; the product page and the cards open on their size or colour.
+- **Nothing shifts:** a personal block appears after the page hydrates, so it holds its place with a placeholder or sits where it moves nothing (a badge over a card's picture).
+
+How to build it: the `cloudcart-nitrogen-affinity` skill (Nitrogen 2.4.5).
+
 ## Mobile first
 
 - **Design at 360–390 px first.** Write a component's classes for the phone, then add what a wider screen allows with `md:` (750 px) and `lg:` (990 px), the starter's only breakpoints (`sm:` and `xl:` do not exist, and its lint refuses them): Tailwind's breakpoints are minimum widths, so the unprefixed classes are the phone's. Check every page at 390 px and at 1280 px.
