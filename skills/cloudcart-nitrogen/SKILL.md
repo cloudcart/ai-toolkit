@@ -1,6 +1,6 @@
 ---
 name: cloudcart-nitrogen
-description: "Build or change a CloudCart headless storefront made with Nitrogen — a React Router app whose package.json depends on @cloudcart/nitrogen. Use for any change to such a storefront: a new page or route, a component or section, the design, a GraphQL query or mutation, a form, caching, the cart, the customer account, analytics, SEO, speed, or a review of such a change. Five stages in order: the store's niche and a mobile-first design; the build on Nitrogen's building blocks with GraphQL that fetches only what the page renders; SEO and security; the analytics and the merchant's pixels; a whole-site review — caching, queries, SEO, a mobile speed score of 90 or more. Covers Nitrogen 2.4. In Bulgarian: витрина с Nitrogen, headless магазин, нова страница, нов компонент, дизайн, мобилна версия, GraphQL заявка, кеширане, бързодействие, количка, профил на клиента. NOT for the Admin API or a store's own data (use cloudcart-product-management), and NOT for how the platform itself behaves (use cloudcart-platform-expert)."
+description: "Build or change a CloudCart headless storefront made with Nitrogen (a React Router app depending on @cloudcart/nitrogen). Use for any change to such a storefront: a new page or route, a component or section, the design, a GraphQL query or mutation, a form, caching, the cart, the customer account, personalisation (Affinity), analytics, SEO, speed, or a review of such a change. Five stages in order: the store's niche and a mobile-first design; the build on Nitrogen's building blocks with GraphQL fetching only what the page renders; SEO and security; the analytics and the merchant's pixels; a whole-site review: caching, queries, SEO, a phone speed score of 90+. Covers Nitrogen 2.4. In Bulgarian: витрина с Nitrogen, headless магазин, нова страница, нов компонент, дизайн, мобилна версия, GraphQL заявка, кеширане, бързодействие, количка, профил на клиента, персонализация. NOT for the Admin API or a store's own data (use cloudcart-product-management), nor for how the platform behaves (use cloudcart-platform-expert)."
 when_to_use: "Whenever the project in front of you is a Nitrogen storefront (`@cloudcart/nitrogen` in package.json) and you are about to design, write, change or review code in it — before the first line, not after. Also when asked to add a page, section or feature to a CloudCart storefront, to design one for a kind of store, to speed up a storefront page, or to check a storefront change, and to show the merchant's metafields or metaobjects (their own fields and content types) on a storefront. Transliterated Bulgarian also matches: vitrina, nova stranica, komponent, dizain, mobilna versia, zayavka, keshirane, metapoleta, metaobekti."
 compatibility: Claude Code, Claude Desktop, Cursor, OpenAI Codex, Gemini CLI, VS Code Copilot
 maintainer: CloudCart
@@ -42,8 +42,45 @@ Every task starts here, before the first line, however small:
 4. **A reuse map.** Before a new page or section, write it down and show it to the user: what exists and is used as it is (a component, a fragment, a helper, a Nitrogen export), what is extended (a prop or a variant of a component that exists), and what is missing and becomes a building block (stage 2). For a small fix, it goes into your report.
 5. **The page's elements.** List every element the page shows — from the design, or from the starter's page — and every state it can be in: loading, empty, failed, signed in or out, sold out, one picture or many. Stage 5 checks each of them.
 6. **The "before".** Measure the page as it is: its calls and its times (`references/speed.md`). A new page has no "before": measure the nearest page of its kind, and the new one after.
+7. **Affinity on these pages.** See which of Affinity's parts the project has and which fit the pages the task touches (the next section). It goes into the reuse map: what is kept, what you propose.
 
 **Build on the starter, never over it.** The storefront's look is the project's own code — the merchant's theme in the admin plays no part in it (stage 5). A change goes through the design tokens (`app/styles/app.css`) and the props of the components that exist. Never a second component beside one that does the same job (another product card, another price), never CSS that overrides a component's own, never a copy of a starter file to change it there. When a component lacks something, extend it where it is, so every page that uses it gets it.
+
+## Affinity: see it, propose it
+
+Affinity is Nitrogen's personalisation: from what the visitor does in the store, their own browser learns the categories, brands, sizes, colours and prices they lean to, and the pages show them those first. It is one of the strongest things a storefront can add for the merchant's sales, and the developer may not know it exists — so you bring it up; do not wait to be asked. The how is the **`cloudcart-nitrogen-affinity`** skill.
+
+**What it can bring the merchant** — say it in these terms, not in hook names:
+
+- **Larger orders.** The cart and the cart drawer suggest products from the cart's own categories and brands, never what is already in it: the visitor adds one more thing to the same order.
+- **More sales from the same visits.** "Recommended for you" under the hero, the visitor's "New", categories, brands and filter values in their order, and the product page and cards opening on their size or colour: fewer steps from the home page to the cart.
+- **Pages that sold nothing now sell.** The empty cart, a search with no results, the missing page, the account and an empty wishlist show the visitor's products instead of a dead end.
+- **A returning visitor is met where they left:** recently viewed and their interests, from the first visit, without an account.
+- **No cost to speed or privacy:** the pages stay cached for everyone and personal parts are added in the browser, with one request a page; nothing names the visitor and no profile is kept on a server.
+
+**Never promise a figure.** No uplift of Affinity has been measured: say it is built to raise order value and sales, and that the merchant can judge it by the store's orders and their average value over equal periods before and after.
+
+**See what the project has.** Read the installed Nitrogen's version (section 0), then search `app/` for `useAffinityProducts`, `useAffinityOrder`, `useAffinityChoice`, `useAffinityFacetOrder`, `useOrderByInterest` and `useAffinityInput` (the cards). A part that is there is kept, not proposed again. A storefront created from CloudCart's starter has every part below; one created earlier, or changed since, may have none or some.
+
+| Page or part the task touches | Affinity's part (the Affinity skill's step) |
+|---|---|
+| Home | "Recommended for you" under the hero and the visitor's "New", in one request; the merchant's "Featured" only when "For you" shows nothing; category tiles in the visitor's order (3, 4, 5) |
+| Category, brand, search listing | filter values in the visitor's order, theirs marked (5) |
+| Brands page | brand tiles in the visitor's order (5) |
+| Product page | opens on the visitor's size or colour; "You may also like" in their order; recently viewed (5, 6, 8) |
+| Cart page and drawer | suggestions from the cart's categories and brands; "For you" on the empty cart (7) |
+| Empty search, missing page, account, empty wishlist | "For you" (7) |
+| Every product card, wherever it is | the visitor's colour shown chosen and a "your size" badge over the picture (6); `data-nitrogen-product`, which teaches Affinity (1) |
+| Product and listing views | `signal` on the product view, `filters` on listing views: the signals' data (1) |
+
+**When to propose it:**
+
+- **A new storefront or a redesign:** in stage 1's proposal, with each page's personal blocks placed — or, on a storefront that has them, shown kept.
+- **A page the task touches lacks its part** (the table): name it in the reuse map, what it would add for the merchant, and ask.
+- **Nitrogen older than 2.4.5:** Affinity is not there; propose moving to `^2.4.5` first (it removes no export).
+- **Once per task,** short, in the merchant's terms: what the visitor will see, where, what it can bring. The user decides. Build it only after a yes, with the Affinity skill; after a no, do not ask again in the same task, and say in your report that it was declined.
+
+**Keep what is there.** A change or a redesign never drops a personal block, its placeholder, or the signals' data on cards and views: the visitor's interests are learnt from them on every page. Moving or restyling a block is fine; removing one is a change you name to the user first, as a loss to the merchant.
 
 ## The starter is the reference
 
@@ -80,7 +117,7 @@ Decide what the storefront looks like and holds before writing code: the pages, 
 - **Mobile first.** Design every page for a phone first (360–390 px wide), then add what a wider screen allows. A phone's small screen and slower network are the hardest case, and stage 5's speed target is measured on one.
 - **The best practice of UX** for a store: the search, the listings, the cards, the product page, the cart and the feedback on every action, in `references/design.md`.
 - **What the merchant edits without code.** Sections, banners, a size chart, a designer's profile: model them with metaobjects and metafields, from the wiki's use cases (`references/metafields.md`), and agree the model with the merchant before the pages.
-- **Personalisation with Affinity — plan it into the design.** For an online store it is one of the strongest things a storefront can add: "Recommended for you" under the hero, the visitor's "New", categories, brands and filter values in their order, their size or colour chosen on the product page and the cards, the cart's suggestions and personal blocks on the empty cart, an empty search and the 404 — all from the visitor's own browser, with no profile on a server and the shared pages still cached. Decide in the design where each personal block sits, what the page shows a new visitor instead (the merchant's "Featured" only when "For you" shows nothing), and the placeholders that hold their place. Then build it with the **`cloudcart-nitrogen-affinity`** skill, which has the steps, the rules and the checks; this skill stays the rulebook for the rest.
+- **Personalisation with Affinity — propose it in the design.** Every page's proposal shows its personal blocks (the table in "Affinity: see it, propose it"), with what they can bring the merchant: where each sits, what a new visitor sees instead (the merchant's "Featured" only when "For you" shows nothing), and the placeholders that hold their place. On a storefront that has them, show them kept. Build them with the **`cloudcart-nitrogen-affinity`** skill, which has the steps, the rules and the checks; this skill stays the rulebook for the rest.
 - **One accent colour, and one or two complementary ones.** The accent marks what the visitor acts on (the main button, links, focus); a complementary colour marks products (a discount); everything else is neutral. They are design tokens: in the starter, `--color-accent` and `--color-highlight` in `app/styles/app.css`. Set them from the merchant's brand, with enough contrast.
 
 ## Stage 2. The build — `references/graphql.md`, `references/speed.md`, `references/building-block.md`, `references/metafields.md`
@@ -142,6 +179,7 @@ Before a release, and for every page a change touches, however small — open `r
 - **The queries:** each page's calls against its budget, no N+1, none of the REST habits in `references/graphql.md`, no field the page does not render, and where a call or a field can go. Report the numbers before and after.
 - **Times:** each changed page's data on a click, cached and not, and the time to the waiting page and to the page's content, with no layout shift after the click — before and after (`references/speed.md`).
 - **Every element in every state:** the list you made before writing code, each element checked on a phone and a desktop.
+- **Affinity:** every page the change touched keeps its personal blocks and the signals' data (cards' `data-nitrogen-product`, the views' `signal` and `filters`), and the Affinity skill's checks pass for the blocks it added; report what was proposed and the user's answer.
 - **SEO:** every indexable page passes `references/seo.md`'s checklist, and every listing template follows the merchant's "Deindex filtered and sorted pages" setting (`listingIndexing`, `references/quality.md`).
 - **Speed:** a Lighthouse performance score of **at least 90 on a phone** (its default mobile profile) for the home, a category and a product page — Lighthouse on the production build, or PageSpeed Insights on the live site. A test visit to a store that reports server-side reaches the merchant's ad accounts: ask the user first (`references/verification.md`). Report the scores and what holds them back.
 - **`npm run check` passes** (codegen, typecheck, lint, build, and the tests once there are any), and the whole checklist in `references/quality.md` is gone through.

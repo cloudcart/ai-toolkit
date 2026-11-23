@@ -4,14 +4,14 @@ Stage 1: what the storefront looks like and holds, decided before the code. Star
 
 ## Personal blocks (Affinity)
 
-A store that shows each visitor what they lean to sells better than one that shows everyone the same rows. Nitrogen's Affinity does it from the visitor's own browser, on pages still cached for everyone; plan it in the design, not after:
+A store that shows each visitor what they lean to is built to sell more than one that shows everyone the same rows (no figure has been measured: never promise one). Nitrogen's Affinity does it from the visitor's own browser, on pages still cached for everyone; plan it in the design, not after:
 
 - **Where each personal block sits:** "Recommended for you" under the hero, the visitor's "New", the cart's suggestions, and "For you" on the empty cart, an empty search and the 404.
 - **What a new visitor sees instead:** the merchant's "Featured" shows only when "For you" shows nothing, never both.
 - **Lists in the visitor's order:** categories, brands and filter values, with their own values marked; the product page and the cards open on their size or colour.
 - **Nothing shifts:** a personal block appears after the page hydrates, so it holds its place with a placeholder or sits where it moves nothing (a badge over a card's picture).
 
-How to build it: the `cloudcart-nitrogen-affinity` skill (Nitrogen 2.4.5).
+Propose it as `SKILL.md`'s "Affinity: see it, propose it" says; build it with the `cloudcart-nitrogen-affinity` skill (Nitrogen 2.4.5).
 
 ## Mobile first
 
