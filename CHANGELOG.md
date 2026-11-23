@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.9
+
+Affinity: personalisation from the visitor's own browser, with Nitrogen 2.4.5.
+
+- **`cloudcart-nitrogen-affinity`** (new skill): building Affinity into a storefront — the signals, the resource route, "Recommended for you", the home page's "For you" or "Featured", categories, brands, filter values and shared lists in the visitor's order, the visitor's size or colour on the product page and the cards, the cart's suggestions, the empty pages, recently viewed, and the overlay that says why each product is where it is; the rules, the checks and the common mistakes.
+- **The agent sees Affinity and proposes it (`cloudcart-nitrogen`, "Affinity: see it, propose it"):** before writing code it looks for Affinity's parts in the project and names the ones that fit the pages the task touches, with what they can bring the merchant — larger orders, more sales from the same visits, empty pages that sell — never a figure; the user decides, and a storefront that has Affinity keeps it through a redesign. Stages 1 and 5 and `references/design.md` follow it; `references/tracking.md` names the signals each view and card carries.
+- **SEO (`references/seo.md`):** one `robots` tag on every page, as the platform's storefront writes it, and filtered and sorted listings indexed as the store's "Deindex filtered and sorted pages" setting says (`listingIndexing`, `listingSeo`); an item in `references/quality.md`.
+- **"0. Which Nitrogen":** 2.4.5 as written; 2.4.2 to 2.4.4 without Affinity.
+
 ## 0.4.8
 
 `cloudcart-nitrogen` covers Nitrogen 2.4.
