@@ -47,6 +47,36 @@ The wiring, not the law: what the store asks and says is the merchant's, set in 
 - **After sign-in,** the store's request to accept its policies: `<PolicyConsentRequest>` in the root, shown when the API has one (`Customer.policyConsentRequest`).
 - A page filled with a customer's data (a request's form for a signed-in customer) is kept from every cache by Nitrogen's request handler: nothing to add.
 
+## The links the store sends
+
+The store's e-mails, text messages, Viber messages and web pushes link to the store's own domain — to the storefront's pages on a Nitrogen store. **Every storefront has a page for each of these paths: they are mandatory**, as much as the cart. A path without its page sends a customer from their e-mail to the missing page. The starter has each one; a project made from an older starter may lack some — compare its `app/routes/` with the list, and build what is missing from the starter's route of the same name (stage 5 checks them).
+
+| Path | What the page does | The starter's route | The API |
+|---|---|---|---|
+| `/account/order/i/{hash}`, `/account/order/{hash}` | The order, for whoever holds the link, a guest buyer too: lines, totals, addresses, tracking, its invoice and proforma | `account_.order.i.$hash.tsx`, `account_.order.$hash.tsx` | `orderByHash` |
+| `/subscribers/subscriptions/{hash}` | The subscriber's channels, switched on and off (a form that works without JavaScript) | `subscribers.subscriptions.$hash.tsx` | `subscriberSubscriptions`, `subscriberSubscriptionsUpdate` |
+| `/subscribers/verify/{hash}` | Confirms the subscriber's e-mail | `subscribers.verify.$hash.tsx` | `subscriberEmailVerify` |
+| `/subscribers/cart/{hash}` | The subscriber's cart, in the visitor's cart, then the cart or the checkout | `subscribers.cart.$hash.tsx` | `cart.restoreForSubscriber()` (`cartRestoreForSubscriber`) |
+| `/restore-abandoned/{code}/{source}/{discount?}` | The abandoned cart, back in the visitor's cart with the link's discount, then the cart | `restore-abandoned.$code.$source.($discount).tsx` | `cart.restoreAbandoned()` (`cartRestoreAbandoned`) |
+| `/cart/{key}` | A cart shared by its link: its lines copied into the visitor's cart | `cart.$segment.tsx` | `cart.addFromLink()` (`cartAddFromLink`) |
+| `/cart/discount:{code}`, `/discount/{code}` | The discount on the cart, then the checkout (the home page while the cart is empty) | `cart.$segment.tsx`, `discount.$code.tsx` | `cart.updateDiscountCodes()` |
+| `/cart/add/{variant}/{quantity?}` | A campaign's buy button: the product in the visitor's cart, then the cart | `cart.add.$variant.($quantity).tsx` | `cart.addLines()` |
+| `/auth/confirm-email/{code}`, `/auth/reset-password/{code}` | Signs the customer in at once — the link came to their e-mail — and confirms it; no password is set | `auth.confirm-email.$code.tsx`, `auth.reset-password.$code.tsx` | `customerAccount.signInByLink()` (`customerSignInByLink`) |
+| `/tracking/{waybill}` | The parcel's status and its courier's events | `tracking.$waybill.tsx` | `parcelTracking` |
+| `/product_preview/create/s/{hash}` | A review of each product the subscriber bought, from the review campaign | `product_preview.create.s.$hash.tsx` | `productReviewInvitation`, `productReviewCreateFromInvitation` |
+| `/account/subscriptions/{reference}` | One of the customer's subscriptions: skip, pause, resume, reschedule, cancel | `account.subscriptions.$reference.tsx` | `customer`'s subscription, `customerSubscription*` |
+| `/download/product/public/{handle}/{mask}`, `/download/product/private/{handle}/{mask}`, `/download/product/private/{handle}/{hash}/{mask}` | A product's file, a bought file by the order's hash: a redirect to its signed address | `download.product.*.tsx` | `productFileLink` |
+| `/withdrawal/{reference}` | A return, by its reference | `withdrawal_.$reference.tsx` | `returnByReference` |
+| `/account/orders`, `/account/files` | The signed-in customer's orders and files | `account.orders.tsx`, `account.files.tsx` | `customer` |
+| `/product/{handle}` | The product | `product.$handle.tsx` | `product` |
+| `/to-many-attempts` (the platform's spelling) | Where the store sends a visitor it slowed down: wait and try again, status 429 | `to-many-attempts.tsx` | — |
+| The data requests' pages | Below, "The visitor's data requests" | `gdpr.*`, `account.gdpr*` | `gdprRequestTypes`, `gdprRequestCreate`, … |
+
+- **A hash, a code or a key in the path is the customer's key:** the page reports itself to analytics with its address masked (`handle = {analytics: {private: true}}`) and keeps out of search (`privateMeta`); a loader that reads someone's record by it marks the answer private (`context.personal.mark(reason)`) and queries with `CacheNone()`; the value is never logged or printed. A link that matches nothing answers the store's 404 or a short page saying so, never why. The tracking page is the one shared among them — a waybill's events are the same for everyone, so `CacheShort()`.
+- **The pages change the visitor's cart or sign them in in their loader** — the link is opened once, from a message — and keep the cart's id or the session as the starter's do (`cart.setCartId`, Nitrogen's session).
+- **The checkout's own links** (a draft order's payment page, `/checkout/…`) are the platform's: the storefront builds none.
+- The cart's `restoreAbandoned`, `restoreForSubscriber` and `addFromLink`, and `customerAccount.signInByLink`, come with the Nitrogen release after 2.4.5: on 2.4.5 the pages that use them wait for it; the others need only the API.
+
 ## Scripts from outside
 
 - **The merchant's pixels** — Google Analytics, Google Ads, Google Tag Manager, Meta, TikTok — come from the admin and run only through `<Analytics.Provider>`, after consent, once the page is idle. Never add their scripts or call `gtag`, `fbq` or `ttq` yourself (`references/tracking.md`).

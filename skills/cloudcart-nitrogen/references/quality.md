@@ -55,6 +55,11 @@ How the store should look and be structured is decided in stage 1 (`references/d
 - [ ] **`/llms.txt` and `robots.txt` answer.** `/llms.txt` serves `shop.llmsTxt` — the merchant's text, or the platform's default when they wrote none — and answers 404 when the store publishes none (a trial or an expired plan, or switched off). `robots.txt` names it (`Llms:`) and, on the store's domain, the platform's sitemap (`Sitemap:`). A storefront without the two routes takes them from the starter (`app/routes/[robots.txt].tsx`, `app/routes/[llms.txt].tsx`).
 - [ ] **Lighthouse's SEO audits pass** on the home, a category and a product page. Two fail by design: off the store's domain, `is-crawlable` (Nitrogen's request handler sends `X-Robots-Tag: noindex` on every other host, so a preview or a dev server stays out of search results), and `robots-txt`, which does not know the `Llms:` line.
 
+## The links the store sends
+
+- [ ] **Every link the store sends has its page** — each path of `references/storefront-foundations.md`, "The links the store sends": the project's `app/routes/` has its route, and on the dev server each path answers its page, a redirect, or the store's own "not found" for a made-up hash or code — never the missing page because the route is absent. Mandatory on every storefront, a live one included: a missing one is built from the starter's route, not left for later.
+- [ ] **Each keeps its key:** a page opened by a hash, a code or a key is masked in analytics (`analytics: {private: true}`) and `noindex` (`privateMeta`); one that reads someone's record by it answers `private, no-store` (`context.personal.mark`); the value is in no log and no page text.
+
 ## Consent and analytics
 
 - [ ] **Each event once per page view:** the page renders Nitrogen's analytics view for its kind (`<Analytics.ProductView>`, `<Analytics.CollectionView>`, …; none for a page of another kind) inside `<Analytics.Provider>`, and nothing else publishes the same event.
