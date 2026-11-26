@@ -67,6 +67,9 @@ The store's e-mails, text messages, Viber messages and web pushes link to the st
 | `/account/subscriptions/{reference}` | One of the customer's subscriptions: skip, pause, resume, reschedule, cancel | `account.subscriptions.$reference.tsx` | `customer`'s subscription, `customerSubscription*` |
 | `/download/product/public/{handle}/{mask}`, `/download/product/private/{handle}/{mask}`, `/download/product/private/{handle}/{hash}/{mask}` | A product's file, a bought file by the order's hash: a redirect to its signed address | `download.product.*.tsx` | `productFileLink` |
 | `/withdrawal/{reference}` | A return, by its reference | `withdrawal_.$reference.tsx` | `returnByReference` |
+| `/gift-card/{hash}`, `/gift-card/pdf/{hash}` | A gift card by its link: its value, code, state and QR; its PDF (a redirect to its signed address) | `gift-card.$hash.tsx`, `gift-card.pdf.$hash.tsx` | `giftCardByHash` |
+| `/gift-card/r/{hash}`, `/gift-card` | A gift card redeemed into the wallet by its link (a guest signs in first, the key kept in the session), or by a typed code | `gift-card.r.$hash.tsx`, `gift-card.r._index.tsx`, `gift-card._index.tsx` | `giftCardRedeem` |
+| `/account/gift-cards`, `/account/wallet[?filters[id]=…]` | The customer's gift cards (resend one); the wallet: balance, expiring funds, activity, one credit by the e-mail's link | `account.gift-cards.tsx`, `account.wallet.tsx` | `customer.giftCards`, `customer.wallet`, `customerGiftCardResend` |
 | `/account/orders`, `/account/files` | The signed-in customer's orders and files | `account.orders.tsx`, `account.files.tsx` | `customer` |
 | `/product/{handle}` | The product | `product.$handle.tsx` | `product` |
 | `/to-many-attempts` (the platform's spelling) | Where the store sends a visitor it slowed down: wait and try again, status 429 | `to-many-attempts.tsx` | — |
