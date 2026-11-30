@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.10
+
+`cloudcart-nitrogen` covers Nitrogen 2.4.6: every page the store's messages and the classic storefront's links lead to.
+
+- **The links the store sends (`references/storefront-foundations.md`, stage 5's check):** mandatory on every storefront, a live one too — the order by its hash with its invoice, the subscriber's channels, e-mail and cart, the abandoned cart, a shared cart, the discount and buy links, the sign-in links (a link opened a second time says the customer is signed in), tracking, the review invitation, the subscriptions, the files, returns, the gift cards and the wallet, the Membership app's paid pages, the bundles, a question about a product, and the classic storefront's older addresses — each with the starter's route and the API it uses.
+- **The account's newer parts:** buy again (`cart.addFromOrder()`), the wallet's top-up (`customerWalletTopUp`, its checkout link a key), and the e-mail confirmation (`customerEmailConfirmationSend`).
+- **Sign-in with Google:** Google's own prompt and button (`<GoogleOneTap>`, `<GoogleSignInButton>`), on by default and the developer's switch; the store's domain is added to CloudCart's Google client through CloudCart's support.
+- **A campaign's link (`references/tracking.md`):** the click counted, the campaign taken out of the address and carried to the order.
+- **"0. Which Nitrogen":** 2.4.6 as written; on 2.4.5 these pages' operations are not in the schema (`npm run codegen` refuses them) — propose `^2.4.6`.
+
 ## 0.4.9
 
 Affinity: personalisation from the visitor's own browser, with Nitrogen 2.4.5.
