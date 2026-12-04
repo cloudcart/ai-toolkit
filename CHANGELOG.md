@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.11
+
+`cloudcart-nitrogen` covers Nitrogen 2.4.7.
+
+- **Buying on credit (`references/storefront-foundations.md`):** the variant's `creditOffers` on the product page, the buyer's plan sent with the add (`useAddToCart`'s `creditPlan`) and kept as the cart's payment for the checkout.
+- **The buyer's note on the cart:** `cart.updateNote()` through `CartForm.ACTIONS.NoteUpdate`, read only on the cart page.
+- **The pixels (`references/tracking.md`):** Glami, Skroutz, Retargeting and theMarketer run through the provider, and what they read from a view comes from the page's own query; Google Consent Mode's Advanced mode needs nothing more of the storefront.
+- **CloudCart Pay's buttons:** the store's consents asked first when the merchant wants them (`getCloudCartPayExpressConsents`); no buttons for a variant sold on request or by subscription for availability.
+- **"0. Which Nitrogen":** 2.4.7 as written; on 2.4.6 these parts and the schema's newer fields are missing — propose `^2.4.7`.
+
 ## 0.4.10
 
 `cloudcart-nitrogen` covers Nitrogen 2.4.6: every page the store's messages and the classic storefront's links lead to.
