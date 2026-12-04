@@ -31,7 +31,8 @@ cloudCartAnalytics: customerAccount.takeCloudCartAnalytics(), // the sign-in's r
 </Analytics.Provider>
 ```
 
-- `<GoogleConsentMode consent={cookieConsent}>` goes in `<head>`, before any Google tag: it tells Google the visitor's choice first.
+- `<GoogleConsentMode consent={cookieConsent}>` goes in `<head>`, before any Google tag: it tells Google the visitor's choice first. In the merchant's Advanced mode (`CookieConsent.googleConsentMode`, Nitrogen 2.4.7), Google Analytics and Google Ads start at once, for a visitor who refused too, and `<GoogleConsentMode>` keeps Google's consent denied until the visitor accepts: nothing more for the storefront to do.
+- **What the pixels read from a view:** the product view's `url`, `imageUrl`, `price`, `compareAtPrice`, `availableForSale`, `selectedOptions`, `vendorId` and `category`, and a purchase's `shipping`, `tax` and `paymentMethod`, come from the page's own query — Retargeting sends a product only with its address, picture and price, Skroutz an order only with its shipping. Pass what the page already asks; never a second query for a pixel.
 - The CSP in `app/entry.server.tsx` allows the scripts of the pixels the store runs: `marketingPixelScriptSources(pixels)` in `scriptSrc`, with `getMarketingPixels` (the root loader's call, no request of its own). Do not drop it, and do not open the CSP wider for a pixel.
 
 ## Each page says what it is
@@ -100,7 +101,7 @@ Aura Search is CloudCart's search app. The merchant turns it on and sets it up i
 ## Never
 
 - Never load a vendor's script or call `gtag`, `fbq` or `ttq` yourself. The pixels the merchant set up run through the provider, after consent, with the shared event id. A script added by hand runs without consent, and counts every event twice.
-- Never add a vendor the merchant has not set up in the admin. Glami, Skroutz, Profitshare and Retargeting, which the platform's own storefront runs, are not in Nitrogen 2.1 yet: tell the user, and do not add them by hand.
+- Never add a vendor the merchant has not set up in the admin. Glami, Skroutz, Retargeting and theMarketer run through the provider since Nitrogen 2.4.7, as the other pixels do; Profitshare, which the platform's own storefront runs, is not in Nitrogen yet: tell the user, and do not add it by hand.
 - Never send personal data to a vendor or into an event: no e-mail, phone or name. The customer is matched by `customerEmailHash` only.
 - **A page whose address is a key to someone's data** — a return's status page, opened by its reference with no sign-in — marks itself private: `export const handle = {analytics: {private: true}} satisfies AnalyticsRouteHandle` (as the starter's `app/routes/withdrawal_.$reference.tsx`). Its events then carry the address with each route parameter masked and no title, and the pixels get nothing from it. Link to it with `reloadDocument`, so no vendor's library is running on it; Nitrogen warns when one is. An event the storefront publishes itself passes `analyticsPageUrl()` as the page's address, never `window.location.href`.
 - Never render a view twice, or in a component that renders more than once on a page.
