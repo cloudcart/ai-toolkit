@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.12
+
+`cloudcart-nitrogen` covers Nitrogen 2.4.11.
+
+- **The checkout's sign-in and sign-out (`references/storefront-foundations.md`, "The links the store sends"):** two addresses every storefront keeps, `/auth/checkout/sign-in/{code}` and `/auth/checkout/sign-out/{code}`. The store's checkout page asks them in the buyer's browser, so a buyer who signs in or out at the checkout comes back to the storefront the same way (`customerAccount.signInFromCheckout`, `signOutFromCheckout`): what the two routes pass, what they answer, and why a link may sign out here.
+- **The review (`references/quality.md`):** the two addresses among the mandatory ones; a refused code is an empty 403.
+- **"0. Which Nitrogen":** 2.4.11 as written; on 2.4.7 to 2.4.10 the two methods are missing — propose `^2.4.11`, then add the routes.
+
 ## 0.4.11
 
 `cloudcart-nitrogen` covers Nitrogen 2.4.7.
