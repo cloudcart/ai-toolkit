@@ -57,7 +57,7 @@ How the store should look and be structured is decided in stage 1 (`references/d
 
 ## The links the store sends
 
-- [ ] **Every link the store sends has its page** — each path of `references/storefront-foundations.md`, "The links the store sends": the project's `app/routes/` has its route, and on the dev server each path answers its page, a redirect, or the store's own "not found" for a made-up hash or code — never the missing page because the route is absent. Mandatory on every storefront, a live one included: a missing one is built from the starter's route, not left for later.
+- [ ] **Every link the store sends has its page** — each path of `references/storefront-foundations.md`, "The links the store sends": the project's `app/routes/` has its route, and on the dev server each path answers its page, a redirect, or the store's own "not found" for a made-up hash or code (the checkout's two `/auth/checkout/…` addresses: an empty 403) — never the missing page because the route is absent. Mandatory on every storefront, a live one included: a missing one is built from the starter's route, not left for later.
 - [ ] **Each keeps its key:** a page opened by a hash, a code or a key is masked in analytics (`analytics: {private: true}`) and `noindex` (`privateMeta`); one that reads someone's record by it answers `private, no-store` (`context.personal.mark`); the value is in no log and no page text.
 
 ## Consent and analytics
